@@ -50,6 +50,7 @@ last_update: "2026-10-23 09:12"
   2. 否则用会话提供的后台等待能力等待 `scripts/wait_run.sh <run_name>` 结束（例如把它作为后台命令运行，完成时会收到通知；或使用 Monitor 类工具轮询 `logs/<run_name>.exit` 的出现）。不要用前台 `sleep` 死等，不要每分钟轮询一次（每 10-30 分钟看一次足够）。
   3. 如果会话因故结束，下次开工时 §1 第 2 步会接上。训练脚本必须支持 `--resume`，机器重启后可以续跑。
 - 任何训练脚本都要：每 10 epoch 存 checkpoint（只保留最近 2 个 + 最优 1 个）、把每 epoch 的耗时/loss/内存写到 `experiments/runs/<run>/loss.csv`、评测结果写 `metrics_epoch{N}.json`、训练开始时把完整配置写 `config.json`。
+- 后台训练占 8 线程期间，等待期的开发与测试把线程限制为 2（`export RAID_TEST_THREADS=2`），只跑 `pytest -m "not slow and not parity"`；`slow`/`parity` 测试等训练结束再跑。
 - 启动前确认资源：`free -g` 可用内存 ≥ 22 GB、`df -h` 可用磁盘 ≥ 预计占用 + 10 GB、`uptime` 负载不高于 4（说明用户没在跑重活）。负载过高时等 30 min 再试。
 
 ## 4. git 规范

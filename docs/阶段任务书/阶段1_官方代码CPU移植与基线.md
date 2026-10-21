@@ -28,15 +28,16 @@
 
 - [ ] **步骤 1**：`official/RAID/RAID/run_train_mvtec.py`
   - 删除 `os.environ["CUDA_VISIBLE_DEVICES"]`；`--device` 默认 `cpu`；`get_model(..., 'cuda', ...)` 改为 `args.device`。
-  - epoch 以 1 计数显示；评测条件：`epoch >= eval_start and (epoch % eval_every == 0 or epoch == epochs)`（默认 30,40,...,100 共 8 次）。
+  - **epoch 约定**：循环变量 `epoch` 保持官方的 0 起算并原样传给 `net(..., epoch)`（这样 `dense_warmup_epochs=30` 仍是前 30 个 epoch 稠密，与官方一致）；日志与文件名用已完成 epoch 数 `e = epoch + 1`（1 起算）；评测条件：`e >= eval_start and (e % eval_every == 0 or e == epochs)`（默认 e = 30,40,...,100 共 8 次；e=30 评的是纯稠密阶段的模型）；checkpoint 文件名 `epoch{e}.pth`。
+  - **必须修复 CPU 别名 bug**（`docs/01` Q15）：`feature_guidence = torch.from_numpy(features2).float().clone()`（训练与测试两处），并在 NOTES 中说明这是保持 GPU 语义，不是改算法。
   - 新增参数：`--classes`（逗号分隔，默认全部 15 类）、`--n_templates`（默认 80，保留四类用全量的逻辑）、`--eval_every`（默认 10）、`--eval_start`（默认 30，与官方 `epoch > 30` 语义一致）、`--dense_warmup_epochs`（默认 30，传入模型替代硬编码的 `epoch < 30`）、`--out`（输出目录，默认 `experiments/runs/<tag>`）、`--resume`（从 `<out>/checkpoints/last.pth` 续训）、`--num_workers`（默认 3）、`--threads`（默认 8，调用 `torch.set_num_threads`）。
-  - 训练循环：每 epoch 结束写一行到 `<out>/loss.csv`（epoch、平均 focal loss、平均平衡 loss、耗时秒、RSS MB）；每 10 epoch 与最后一个 epoch 存 `<out>/checkpoints/epoch{N}.pth` 与 `last.pth`（含 net、optimizer、epoch、随机状态），只保留最近 2 个 epoch 文件；评测结果写 `<out>/metrics_epoch{N}.json`（分类别 + 均值）。
+  - 训练循环：每 epoch 结束写一行到 `<out>/loss.csv`（e、平均 focal loss、平均平衡 loss、耗时秒、RSS MB）；每 10 个 epoch 与最后一个 epoch 存 `<out>/checkpoints/epoch{e}.pth` 与 `last.pth`，字典键固定为 `{'model_state_dict', 'optimizer_state_dict', 'epoch'(已完成数 e), 'rng'(torch/numpy/random 状态)}`，只保留最近 2 个 epoch 文件 + `epoch50.pth`、`epoch100.pth` 永久保留；评测结果写 `<out>/metrics_epoch{N}.json`（分类别 + 均值）。
   - 启动时把 `vars(args)` 写 `<out>/config.json`。
 - [ ] **步骤 2**：`official/RAID/RAID/src/detection_mvtec.py`
   - `torch.cuda.current_device()`、`.cuda()`、`faiss.StandardGpuResources`、`index_cpu_to_gpu` 全部去掉；`faiss.Kmeans(..., gpu=False)`；索引保持 `IndexIVFFlat(quantizer, d, nlist)` 在 CPU 上 `train/add`。
   - `n_ref_samples` 的模板抽样数改为参数 `n_templates`。
   - 增加 `classes` 参数只处理指定类别。
-  - 建库结束后把每类的 CLS 原型、IVF 中心（`quantizer.reconstruct_n(0, nlist)`）与模板文件名列表保存到 `<out>/vectordb/<class>.npz`（阶段 2 对拍要用）。
+  - 建库结束后把每类保存到 `<out>/vectordb/<class>.npz`，键：`cls_prototype [384]`、`centroids [50,384]`（`quantizer.reconstruct_n(0, nlist)`）、`tokens [M,384] float16`（已 L2 归一化的全部模板 token，即 `index.add` 的内容）、`list_ids [M] int64`（每个 token 所属倒排表，`quantizer.search(tokens, 1)`）、`template_files`（文件名数组）。约 1 GB，git 忽略。`eval_full_mvtec.py` 与阶段 2 对拍据此**无需重新提特征**即可重建完全相同的索引：`quantizer = IndexFlatL2(d); quantizer.add(centroids); index = IndexIVFFlat(quantizer, d, nlist); index.is_trained = True; index.add(tokens.astype(float32))`。
 - [ ] **步骤 3**：`official/RAID/RAID/src/moe1.py`
   - `Router.forward` 中 `torch.rand(...).cuda()` 改为 `torch.rand(..., device=x.device)`。
   - `moe_dense_layer2` 的 `epoch < 30` 改为 `epoch < self.dense_warmup_epochs`（构造函数新增该参数，默认 30）。
@@ -68,7 +69,7 @@
     --bs 8 --num_seeds 1 --preprocess masking_only --faiss_on_cpu --out experiments/runs/s1_official_smoke_seed0
   scripts/wait_run.sh s1_official_smoke_seed0 60
   ```
-  期望：退出码 0；总耗时 < 20 min；`metrics_epoch1..3.json` 存在；loss 无 NaN；日志能看到 epoch 2 从稠密平均切换到路由（在 `moe_dense_layer2` 切换处打印一次 `router enabled at epoch N`）。
+  期望：退出码 0；总耗时 < 20 min；`metrics_epoch1..3.json` 存在；loss 无 NaN；日志能看到第 3 个 epoch（0 起算 epoch=2）从稠密平均切换到路由（在 `moe_dense_layer2` 切换处打印一次 `router enabled at epoch N`）。
 - [ ] **步骤 2**：测试断点续训：用 `--resume` 再跑 `--epochs 4`，确认从 epoch 3 继续而不是从 0 开始。
 - [ ] **步骤 3**：跑 `eval_full_mvtec.py` 对冒烟 checkpoint 出 7 项指标，确认脚本可用（数值不重要）。
 - [ ] **步骤 4**：记录峰值 RSS（`loss.csv` 最后一列最大值），提交。
@@ -84,7 +85,7 @@
   ```
   登记到 STATUS 的 `running_jobs`，`while_waiting` 写"开始阶段 2 任务 2.1-2.3 的编码与单元测试（不做对拍）"。
 - [ ] **步骤 2**：结束后：每 epoch 耗时的中位数 × (3629 / 这 3 类的训练张数) 外推全量每 epoch 耗时，× 100 + 7 次评测耗时 = 全量预计耗时，写进 STATUS 与报告。
-- [ ] **步骤 3**：检查训练动态：loss 单调下降趋势；epoch 30 切换路由后 epoch 35/40 的指标不低于 epoch 30 的 2 个百分点以上（否则记录，进入全量前不处理，但在报告里分析）。
+- [ ] **步骤 3**：检查训练动态：loss 单调下降趋势；e=30 是最后一个纯稠密 epoch 的评测，e=35/40 是启用路由后的评测，后者不应低于前者 2 个百分点以上（否则记录，进入全量前不处理，但在报告里分析）。
 - [ ] **步骤 4**：提交。
 
 ## 任务 1.5：全量基线训练
