@@ -1,18 +1,13 @@
 # 项目进度状态
 
 ```yaml
-stage: 0
-stage_status: in_progress
-current_task: "任务0.2 下载并校验 MVTec-AD"
-next_action: "等 s0_download_mvtec4 结束 -> 校验数据 -> 写阶段0报告"
-running_jobs:
-  - name: s0_download_mvtec4
-    started: "2026-10-21 07:47"
-    expected_end: "2026-10-21 08:30"
-    on_finish: "rm -rf data/mvtec_ad/.cache; python scripts/verify_mvtec.py 期望 ALL CHECKS PASSED；然后任务0.2收尾提交"
-    while_waiting: "任务0.3/0.4 已做完，仅剩写阶段0报告草稿（reports/阶段0_...）"
+stage: 1
+stage_status: not_started
+current_task: "任务1.1 固定版本克隆官方代码"
+next_action: "按 docs/阶段任务书/阶段1_官方代码CPU移植与基线.md 从任务 1.1 开始"
+running_jobs: []
 blockers: []
-last_update: "2026-10-21 08:00"
+last_update: "2026-10-21 08:20"
 ```
 
 ## 说明
@@ -26,7 +21,7 @@ last_update: "2026-10-21 08:00"
 
 | 阶段 | 结果 | 日期 | 报告 |
 |---|---|---|---|
-| 0 | - | - | - |
+| 0 | 通过 | 2026-10-21 | reports/阶段0_环境与数据准备报告.md |
 | 1 | - | - | - |
 | 2 | - | - | - |
 | 3 | - | - | - |
