@@ -11,3 +11,4 @@
 - 2026-10-21 09:30 | 文档 | 补写阶段1/2 报告草稿、执行偏离记录、docs/01 核对列 | 等待 s1_official_small_seed0 与 s3_cache
 - 2026-10-21 09:41 | 阶段1 | 停止 1.4 小规模运行，启动 1.5 官方全量基线 s1_official_full_seed0 | 用户授权合理裁量
 - 2026-10-21 10:14 | 阶段1 | faiss CPU 检索过慢→TorchIVF 替换并重启全量基线; 新增 watchdog | 见 CPU_PATCH_NOTES
+- 2026-10-21 12:20 | 阶段3 | 缓存完成; 启动 build_db(含train_cost) | 官方全量基线 epoch3 完成
