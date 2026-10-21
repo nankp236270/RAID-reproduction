@@ -30,12 +30,12 @@
 stage: 1                      # 当前阶段号
 stage_status: in_progress     # not_started | in_progress | acceptance | passed | partially_passed | failed | blocked
 current_task: "任务1.3 小规模运行"
-next_action: "等 s1_official_small_seed0 跑完后，读取 metrics 写进报告 §4"
+next_action: "等 s3_repro_small_seed0 跑完后，读取 metrics 写进报告 §4"
 running_jobs:
-  - name: s1_official_small_seed0
+  - name: s3_repro_small_seed0
     started: "2026-10-23 09:10"
     expected_end: "2026-10-23 11:30"
-    on_finish: "运行 scripts/summarize_run.py --run s1_official_small_seed0，把每 epoch 耗时写进 STATUS 与报告"
+    on_finish: "运行 scripts/summarize_run.py --run s3_repro_small_seed0，把每 epoch 耗时写进 STATUS 与报告"
     while_waiting: "可以开始阶段2 的 features.py 与 vectordb.py 编码（不做对拍）"
 blockers: []                  # 每项: {what, tried, need_from_user}
 last_update: "2026-10-23 09:12"

@@ -12,7 +12,7 @@ running_jobs:
     on_finish: "任务3.4：python -m raid_repro.pipeline.evaluate --run experiments/runs/s3_repro_full_seed0 --ckpt epoch100 --save_maps (及 --ckpt best 另列)；3.5 出图；3.6 与论文对比及阶段3报告；随后阶段4 消融(串行)"
     while_waiting: "补测阶段2完整覆盖率(2线程)；写阶段3/4/5 报告草稿；准备阶段4 消融脚本"
 blockers: []
-last_update: "2026-10-21 14:55"
+last_update: "2026-10-21 14:30"
 ```
 
 ## 说明
