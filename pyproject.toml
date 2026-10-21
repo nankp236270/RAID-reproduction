@@ -1,0 +1,18 @@
+[project]
+name = "raid-repro"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: 慢测试（需要加载 DINOv2 或较长计算）", "parity: 与官方实现的数值对拍（缺少前置文件时 skip）"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
