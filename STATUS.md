@@ -2,12 +2,12 @@
 
 ```yaml
 stage: 1
-stage_status: not_started
-current_task: "任务1.1 固定版本克隆官方代码"
-next_action: "按 docs/阶段任务书/阶段1_官方代码CPU移植与基线.md 从任务 1.1 开始"
+stage_status: in_progress
+current_task: "任务1.4 小规模运行"
+next_action: "任务1.3步骤4收尾后，启动 s1_official_small_seed0（3类40 epoch），登记 running_jobs"
 running_jobs: []
 blockers: []
-last_update: "2026-10-21 08:20"
+last_update: "2026-10-21 08:35"
 ```
 
 ## 说明
@@ -17,6 +17,7 @@ last_update: "2026-10-21 08:20"
 - 2026-10-21：huggingface_hub.snapshot_download 反复卡死(0% CPU、同一批文件)，改写 scripts/download_mvtec.py 为 tree API + urllib 线程池(可补缺)。
 - 2026-10-21：任务0.3结论：torch.hub(interpolate_offset=0.1) 与 HF 的 patch 特征不等价(448输入 min cos 0.667/mean 0.9988)；把 hub.interpolate_offset 设为 0 后与 HF 完全一致(min 0.9999996)。官方用 hub 默认值，故独立实现以 hub 为准，HF 路径需复现 offset=0.1 的位置编码插值。
 - 2026-10-21：任务0.4基准完成：官方全量 100 epoch 外推 ≈45.4 h(<48 h，不触发预案)，见 experiments/benchmarks/cpu_benchmark.json。
+- 2026-10-21：阶段1任务1.1-1.3完成。官方代码补丁见 official/CPU_PATCH_NOTES.md；冒烟(bottle+toothbrush,3 epoch)约 6 min、峰值 RSS≈2.1 GB(bs8)，resume 与 eval_full 验证通过，eval_full 数值与训练内评测一致。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
