@@ -72,7 +72,7 @@
   期望：退出码 0；总耗时 < 20 min；`metrics_epoch1..3.json` 存在；loss 无 NaN；日志能看到第 3 个 epoch（0 起算 epoch=2）从稠密平均切换到路由（在 `moe_dense_layer2` 切换处打印一次 `router enabled at epoch N`）。
 - [x] **步骤 2**：测试断点续训：用 `--resume` 再跑 `--epochs 4`，确认从 epoch 3 继续而不是从 0 开始。
 - [x] **步骤 3**：跑 `eval_full_mvtec.py` 对冒烟 checkpoint 出 7 项指标，确认脚本可用（数值不重要）。
-- [ ] **步骤 4**：记录峰值 RSS（`loss.csv` 最后一列最大值），提交。
+- [x] **步骤 4**：记录峰值 RSS（`loss.csv` 最后一列最大值），提交。
 
 ## 任务 1.4：小规模运行（测速 + 验证训练动态）
 
