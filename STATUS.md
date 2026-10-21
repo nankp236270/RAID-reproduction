@@ -3,19 +3,19 @@
 ```yaml
 stage: 1
 stage_status: in_progress
-current_task: "任务1.4 小规模运行"
-next_action: "等 s1_official_small_seed0(约14:15) 与 s3_cache(约12:30) 结束；之后 build_db，再启动 s1_official_full_seed0。阶段2/3/4 代码已就绪(2.8 报告与阶段3.6 待做)"
+current_task: "任务1.5 全量基线训练(进行中)"
+next_action: "等 s1_official_full_seed0 与 s3_cache；缓存完成后 build_db 并启动独立实现全量训练"
 running_jobs:
-  - name: s1_official_small_seed0
-    started: "2026-10-21 08:29"
-    expected_end: "2026-10-21 14:15"
-    on_finish: "任务1.4步骤2-4：scripts/check_run.sh 确认 exit=0；用 loss.csv 的 seconds 中位数外推全量耗时(×3629/864×100+评测)；检查 e=30/35/40 的 metrics；写进 STATUS 与报告；提交"
-    while_waiting: "阶段2 任务2.8 与阶段3/4 代码(2线程)。注意：08:29 起我的测试与 s3_cache 同时在跑，本运行每 epoch 耗时(loss.csv seconds)偏高，不能直接外推全量耗时；以基准 45.4h 与全量运行实测为准"
+  - name: s1_official_full_seed0
+    started: "2026-10-21 09:41"
+    expected_end: "2026-10-23 08:00"
+    on_finish: "任务1.6：eval_full_mvtec.py 出 7 项指标与 maps；随后重跑 4 个对拍文件、补测含slow覆盖率；写阶段1终稿报告并验收"
+    while_waiting: "s3_cache 完成后：build_db --train_cost(2线程)，启动 s3_repro_full_seed0 (RAID_THREADS=4)；写阶段3/4 脚本与报告草稿"
   - name: s3_cache
-    started: "2026-10-21 09:08"
+    started: "2026-10-21 09:06"
     expected_end: "2026-10-21 12:30"
-    on_finish: "python -m raid_repro.pipeline.build_db --cache cache/mvtec --out cache/mvtec/db_seed0 --n_templates 80 --seed 0 --train_cost (2线程跑), 核对 train_index 14516/template 3629/test 1725, du -sh cache/mvtec 写进报告"
-    while_waiting: "仅 2 线程；等待 s1_official_small_seed0 结束，再启动 s1_official_full_seed0"
+    on_finish: "build_db --n_templates 80 --seed 0 --train_cost；核对 train_index 14516/template 3629/test 1725；du -sh cache/mvtec"
+    while_waiting: "仅 2 线程"
 blockers: []
 last_update: "2026-10-21 08:35"
 ```
@@ -30,6 +30,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21：阶段1任务1.1-1.3完成。官方代码补丁见 official/CPU_PATCH_NOTES.md；冒烟(bottle+toothbrush,3 epoch)约 6 min、峰值 RSS≈2.1 GB(bs8)，resume 与 eval_full 验证通过，eval_full 数值与训练内评测一致。
 - 2026-10-21：阶段2 任务2.0-2.7 完成(代码+单元测试+对拍，用冒烟产物验证；全量基线产物到位后需重跑 test_parity_moe/test_parity_end2end/test_parity_retrieval/test_parity_metrics)。发现 docs/01 Q15 "语义原型单位范数"不实：官方 IVF 中心范数 0.80-0.97，独立实现原样使用。
 - 2026-10-21 09:30：补写文档——reports/阶段1_官方代码基线报告.md(草稿)、reports/阶段2_核心模块复现报告.md(草稿)、docs/执行偏离记录.md；docs/01 加核对列并新增 Q19-Q22；任务书已完成项勾选。待补：阶段2 完整覆盖率(含slow，需等训练空档)；全量基线产物到位后重跑 4 个对拍文件。
+- 2026-10-21 09:41：用户授权"只要复现产物+阶段报告+结果报告，其余合理裁量"。裁量：停掉官方小规模运行(1.4，跑了7 epoch，未到评测点)，直接启动官方全量基线；全量运行在 e=30/40 的评测与实测每 epoch 耗时代替 1.4 的作用。小规模运行产物保留但不作为结论。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
