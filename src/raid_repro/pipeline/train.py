@@ -190,6 +190,7 @@ def main():
     ap.add_argument("--eval_start", type=int, default=None)
     ap.add_argument("--batch_size", type=int, default=None)
     ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument("--ablation", choices=["none", "id4_no_moe_g", "id6_no_moe_g_no_router_c", "id2_no_conv_gate"], default="none")
     ap.add_argument("--no_moe_g", action="store_true")
     ap.add_argument("--no_router_c", action="store_true")
     ap.add_argument("--no_conv_gate", action="store_true")
@@ -198,6 +199,9 @@ def main():
     for k in ("epochs", "eval_every", "eval_start", "batch_size", "threads"):
         if getattr(a, k) is not None:
             setattr(cfg, k, getattr(a, k))
+    if a.ablation in ("id4_no_moe_g", "id6_no_moe_g_no_router_c"): cfg.use_moe_g = False
+    if a.ablation == "id6_no_moe_g_no_router_c": cfg.use_router_c = False
+    if a.ablation == "id2_no_conv_gate": cfg.use_conv_gate = False
     if a.no_moe_g: cfg.use_moe_g = False
     if a.no_router_c: cfg.use_router_c = False
     if a.no_conv_gate: cfg.use_conv_gate = False
