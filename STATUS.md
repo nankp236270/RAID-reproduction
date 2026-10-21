@@ -7,7 +7,7 @@ current_task: "任务1.5 全量基线训练(进行中)"
 next_action: "等 s1_official_full_seed0 与 s3_cache；缓存完成后 build_db 并启动独立实现全量训练"
 running_jobs:
   - name: s1_official_full_seed0
-    started: "2026-10-21 09:41"
+    started: "2026-10-21 10:14"
     expected_end: "2026-10-23 08:00"
     on_finish: "任务1.6：eval_full_mvtec.py 出 7 项指标与 maps；随后重跑 4 个对拍文件、补测含slow覆盖率；写阶段1终稿报告并验收"
     while_waiting: "s3_cache 完成后：build_db --train_cost(2线程)，启动 s3_repro_full_seed0 (RAID_THREADS=4)；写阶段3/4 脚本与报告草稿"
@@ -31,6 +31,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21：阶段2 任务2.0-2.7 完成(代码+单元测试+对拍，用冒烟产物验证；全量基线产物到位后需重跑 test_parity_moe/test_parity_end2end/test_parity_retrieval/test_parity_metrics)。发现 docs/01 Q15 "语义原型单位范数"不实：官方 IVF 中心范数 0.80-0.97，独立实现原样使用。
 - 2026-10-21 09:30：补写文档——reports/阶段1_官方代码基线报告.md(草稿)、reports/阶段2_核心模块复现报告.md(草稿)、docs/执行偏离记录.md；docs/01 加核对列并新增 Q19-Q22；任务书已完成项勾选。待补：阶段2 完整覆盖率(含slow，需等训练空档)；全量基线产物到位后重跑 4 个对拍文件。
 - 2026-10-21 09:41：用户授权"只要复现产物+阶段报告+结果报告，其余合理裁量"。裁量：停掉官方小规模运行(1.4，跑了7 epoch，未到评测点)，直接启动官方全量基线；全量运行在 e=30/40 的评测与实测每 epoch 耗时代替 1.4 的作用。小规模运行产物保留但不作为结论。
+- 2026-10-21 10:14：首次启动的全量基线实测 28 s/步(外推>7天)，定位为 faiss CPU IVF 检索慢(基准低估)；官方补丁改用等价 TorchIVF(距离差≤1.13e-6、Jaccard 1.0)，重启 s1_official_full_seed0。看门狗：scripts/watchdog.sh 已对 s1_official_full_seed0 与 s3_cache 常驻(异常时会通知)。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
