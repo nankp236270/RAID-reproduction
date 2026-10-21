@@ -8,12 +8,12 @@ next_action: "等 s1_official_full_seed0 与 s3_cache；缓存完成后 build_db
 running_jobs:
   - name: s1_official_full_seed0
     started: "2026-10-21 10:14"
-    expected_end: "2026-10-23 23:00"
+    expected_end: "2026-10-24 22:00"
     on_finish: "任务1.6：eval_full_mvtec.py 出 7 项指标与 maps；随后重跑 4 个对拍文件、补测含slow覆盖率；写阶段1终稿报告并验收"
     while_waiting: "s3_cache 完成后：build_db --train_cost(2线程)，启动 s3_repro_full_seed0 (RAID_THREADS=4)；写阶段3/4 脚本与报告草稿"
   - name: s3_repro_full_seed0
     started: "2026-10-21 12:58"
-    expected_end: "待实测 loss.csv 后填写"
+    expected_end: "2026-10-23 07:00"
     on_finish: "任务3.4：python -m raid_repro.pipeline.evaluate --run experiments/runs/s3_repro_full_seed0 --ckpt epoch100 --save_maps (及 --ckpt best 另列)；3.5 出图；3.6 三方对比与阶段3报告"
     while_waiting: "写阶段3/4 报告草稿；官方基线结束后重跑对拍"
 blockers: []
@@ -35,6 +35,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21 10:30：TorchIVF 版实测 9 s/步(≈34 min/epoch，缓存任务并行时)，100 epoch+8 次评测≈61 h，预计 10-23 23:00 结束；step20/40 的 loss 与旧 faiss 版逐位相同。
 - 2026-10-21 12:16：s3_cache 完成(train 14516/template 3629/test 1725，空mask 0，15G)。
 - 2026-10-21 12:58：s3_build_db 完成(14516行代价体, 4.9G)，启动独立实现全量训练 s3_repro_full_seed0 (4线程, 与官方基线并行)。
+- 2026-10-21 13:05：独立实现训练实测 6.4 s/步(≈24 min/epoch，4线程，100 epoch+8次评测≈42 h，预计 10-23 07:00)；两训练并行使官方基线从≈35 min/epoch 变为≈37 min/epoch，官方预计 10-24 夜(独立实现结束后会回到≈34 min/epoch)。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
