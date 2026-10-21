@@ -30,6 +30,7 @@ class ClassEntry:
     inverted_lists: list  # 第 j 个: 属于原型 j 的 token 下标 int64
     template_files: list
     _list_id: np.ndarray | None = field(default=None, repr=False)
+    _sorted: tuple | None = field(default=None, repr=False)
 
     @property
     def list_id(self) -> np.ndarray:
@@ -40,6 +41,17 @@ class ClassEntry:
                 lid[ids] = j
             self._list_id = lid
         return self._list_id
+
+
+    def sorted_view(self):
+        """(按倒排表排序的 token 张量, 排序后位置→原下标, 每表起点 offsets, 每表大小 sizes)。"""
+        if self._sorted is None:
+            perm = np.argsort(self.list_id, kind="stable")
+            sizes = np.array([len(x) for x in self.inverted_lists], dtype=np.int64)
+            off = np.concatenate([[0], np.cumsum(sizes)])
+            self._sorted = (torch.from_numpy(np.ascontiguousarray(self.instance_tokens[perm])),
+                            torch.from_numpy(perm.astype(np.int64)), off, sizes)
+        return self._sorted
 
 
 @dataclass
@@ -105,36 +117,53 @@ class HierarchicalVectorDB:
         e = self.entries[class_name]
         k_inst = k_inst or self.k_inst
         q_all = _normalize(torch.as_tensor(query_tokens, dtype=torch.float32))
-        tok = torch.from_numpy(e.instance_tokens)
         cen = torch.from_numpy(e.semantic_prototypes)
-        lid = torch.from_numpy(e.list_id)
         k_sem = min(k_sem or self.k_sem, len(cen))
-        costs, ids, pids = [], [], []
-        for i in range(0, len(q_all), chunk):
-            q = q_all[i:i + chunk]
-            dp = _sqdist(q, cen)
-            pids.append(dp.argmin(1))
-            d = _sqdist(q, tok)
-            if not flat and k_sem < len(cen):
-                probe = torch.zeros(len(q), len(cen), dtype=torch.bool)
-                probe.scatter_(1, dp.topk(k_sem, largest=False).indices, True)
-                d = d.masked_fill(~probe[:, lid], float("inf"))
-            k = min(k_inst, d.shape[1])
-            v, ix = d.topk(k, dim=1, largest=False)
-            if k < k_inst or torch.isinf(v).any():
-                if not self._warned:
-                    log.warning("候选不足 k_inst=%d，用候选集内最大有限值填充（仅警告一次）", k_inst)
-                    self._warned = True
-                fin = torch.where(torch.isinf(v), torch.full_like(v, -1.0), v).max(1, keepdim=True).values
-                v = torch.where(torch.isinf(v), fin.expand_as(v), v)
-                if k < k_inst:
-                    v = torch.cat([v, v[:, -1:].expand(-1, k_inst - k)], 1)
-                    ix = torch.cat([ix, ix[:, -1:].expand(-1, k_inst - k)], 1)
-            costs.append(v / 2.0)
-            ids.append(ix)
-        proto_ids = torch.cat(pids).numpy().astype(np.int64)
-        return RetrievalResult(class_name, torch.cat(costs).numpy().astype(np.float32),
-                               e.semantic_prototypes[proto_ids], proto_ids, torch.cat(ids).numpy().astype(np.int64))
+        dp_all = _sqdist(q_all, cen)
+        proto_ids = dp_all.argmin(1)
+        if flat or k_sem >= len(cen):  # 全库暴力（k_sem=J 时等价）
+            tok = torch.from_numpy(e.instance_tokens)
+            vs, ixs = [], []
+            for i in range(0, len(q_all), chunk):
+                k = min(k_inst, len(tok))
+                v, ix = _sqdist(q_all[i:i + chunk], tok).topk(k, dim=1, largest=False)
+                vs.append(v)
+                ixs.append(ix)
+            v, ix = torch.cat(vs), torch.cat(ixs)
+        else:  # IVF 式：对每个被探测的倒排表做小矩阵乘 + 逐表 top-k，再在 k_sem×k 个候选里合并（与全候选集 top-k 严格等价）
+            tok_s, perm, off, sizes = e.sorted_view()
+            Q = len(q_all)
+            probes = dp_all.topk(k_sem, largest=False).indices  # [Q,k_sem]
+            kk = int(min(k_inst, sizes.max()))
+            pool_v = torch.full((Q, k_sem, kk), float("inf"))
+            pool_i = torch.zeros((Q, k_sem, kk), dtype=torch.long)
+            for j in range(len(cen)):
+                if sizes[j] == 0:
+                    continue
+                hit = probes == j
+                qi = hit.any(1).nonzero().squeeze(1)
+                if len(qi) == 0:
+                    continue
+                slot = hit[qi].float().argmax(1)
+                kj = int(min(kk, sizes[j]))
+                v_j, ix_j = _sqdist(q_all[qi], tok_s[off[j]:off[j + 1]]).topk(kj, dim=1, largest=False)
+                pool_v[qi, slot, :kj] = v_j
+                pool_i[qi, slot, :kj] = perm[off[j] + ix_j]
+            pv, pi = pool_v.reshape(Q, -1), pool_i.reshape(Q, -1)
+            v, ix = pv.topk(min(k_inst, pv.shape[1]), dim=1, largest=False)
+            ix = pi.gather(1, ix)
+        if v.shape[1] < k_inst or torch.isinf(v).any():
+            if not self._warned:
+                log.warning("候选不足 k_inst=%d，用候选集内最大有限值填充（仅警告一次）", k_inst)
+                self._warned = True
+            fin = torch.where(torch.isinf(v), torch.full_like(v, -1.0), v).max(1, keepdim=True).values
+            v = torch.where(torch.isinf(v), fin.expand_as(v), v)
+            if v.shape[1] < k_inst:
+                v = torch.cat([v, v[:, -1:].expand(-1, k_inst - v.shape[1])], 1)
+                ix = torch.cat([ix, ix[:, -1:].expand(-1, k_inst - ix.shape[1])], 1)
+        pid = proto_ids.numpy().astype(np.int64)
+        return RetrievalResult(class_name, (v / 2.0).numpy().astype(np.float32), e.semantic_prototypes[pid], pid,
+                               ix.numpy().astype(np.int64))
 
     def retrieve(self, class_name, query_tokens, k_sem=None, k_inst=None) -> RetrievalResult:
         return self._retrieve(class_name, query_tokens, k_sem, k_inst, flat=False)
