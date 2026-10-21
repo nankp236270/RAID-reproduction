@@ -39,7 +39,10 @@ def run(data_root, out, V=3, seed=0, threads=8, classes=None, max_images=None, b
     (out / ".done").mkdir(parents=True, exist_ok=True)
     classes = [c for c in CLASSES if classes is None or c in classes]
     trains = {c: (list_train(data_root, c)[:max_images] if max_images else list_train(data_root, c)) for c in classes}
-    tests = {c: (list_test(data_root, c)[:max_images] if max_images else list_test(data_root, c)) for c in classes}
+    def _sub(recs):  # 仅测试用：等间隔抽样，保证正常/异常都有
+        return recs[::max(1, len(recs) // max_images)][:max_images] if max_images else recs
+
+    tests = {c: _sub(list_test(data_root, c)) for c in classes}
     n_tr, n_te = sum(len(v) for v in trains.values()), sum(len(v) for v in tests.values())
     R = n_tr * (1 + V)
     tr_f = _memmap(out / "train_feats.npy", (R, PATCH, DIM), np.float16)

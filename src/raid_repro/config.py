@@ -38,6 +38,11 @@ class RaidConfig:
     n_anomaly_variants: int = 3
     seed: int = 0
     threads: int = 8
+    num_workers: int = 2
+    # 消融开关（阶段4，对应论文 Table 6 的 MoE_g / Router_C / Conv 门控）
+    use_moe_g: bool = True
+    use_router_c: bool = True
+    use_conv_gate: bool = True
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2, ensure_ascii=False)
