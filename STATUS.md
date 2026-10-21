@@ -4,13 +4,18 @@
 stage: 1
 stage_status: in_progress
 current_task: "任务1.4 小规模运行"
-next_action: "等 s1_official_small_seed0 跑完(约14:15)；等待期间做阶段2 任务2.8 与阶段3 代码(2线程)"
+next_action: "等 s1_official_small_seed0(约14:15) 与 s3_cache(约12:30) 结束；之后 build_db，再启动 s1_official_full_seed0。阶段2/3/4 代码已就绪(2.8 报告与阶段3.6 待做)"
 running_jobs:
   - name: s1_official_small_seed0
     started: "2026-10-21 08:29"
     expected_end: "2026-10-21 14:15"
     on_finish: "任务1.4步骤2-4：scripts/check_run.sh 确认 exit=0；用 loss.csv 的 seconds 中位数外推全量耗时(×3629/864×100+评测)；检查 e=30/35/40 的 metrics；写进 STATUS 与报告；提交"
-    while_waiting: "阶段2 任务2.1-2.3 的编码与单元测试（不做对拍，RAID_TEST_THREADS=2）"
+    while_waiting: "阶段2 任务2.8 与阶段3/4 代码(2线程)。注意：08:29 起我的测试与 s3_cache 同时在跑，本运行每 epoch 耗时(loss.csv seconds)偏高，不能直接外推全量耗时；以基准 45.4h 与全量运行实测为准"
+  - name: s3_cache
+    started: "2026-10-21 09:08"
+    expected_end: "2026-10-21 12:30"
+    on_finish: "python -m raid_repro.pipeline.build_db --cache cache/mvtec --out cache/mvtec/db_seed0 --n_templates 80 --seed 0 --train_cost (2线程跑), 核对 train_index 14516/template 3629/test 1725, du -sh cache/mvtec 写进报告"
+    while_waiting: "仅 2 线程；等待 s1_official_small_seed0 结束，再启动 s1_official_full_seed0"
 blockers: []
 last_update: "2026-10-21 08:35"
 ```
