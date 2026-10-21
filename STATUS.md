@@ -4,11 +4,11 @@
 stage: 1
 stage_status: in_progress
 current_task: "任务1.4 小规模运行"
-next_action: "等 s1_official_small_seed0 跑完(约13:30)；等待期间做阶段2 任务2.1-2.3"
+next_action: "等 s1_official_small_seed0 跑完(约14:15)；等待期间做阶段2 任务2.8 与阶段3 代码(2线程)"
 running_jobs:
   - name: s1_official_small_seed0
-    started: "2026-10-21 08:40"
-    expected_end: "2026-10-21 13:30"
+    started: "2026-10-21 08:29"
+    expected_end: "2026-10-21 14:15"
     on_finish: "任务1.4步骤2-4：scripts/check_run.sh 确认 exit=0；用 loss.csv 的 seconds 中位数外推全量耗时(×3629/864×100+评测)；检查 e=30/35/40 的 metrics；写进 STATUS 与报告；提交"
     while_waiting: "阶段2 任务2.1-2.3 的编码与单元测试（不做对拍，RAID_TEST_THREADS=2）"
 blockers: []
@@ -23,6 +23,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21：任务0.3结论：torch.hub(interpolate_offset=0.1) 与 HF 的 patch 特征不等价(448输入 min cos 0.667/mean 0.9988)；把 hub.interpolate_offset 设为 0 后与 HF 完全一致(min 0.9999996)。官方用 hub 默认值，故独立实现以 hub 为准，HF 路径需复现 offset=0.1 的位置编码插值。
 - 2026-10-21：任务0.4基准完成：官方全量 100 epoch 外推 ≈45.4 h(<48 h，不触发预案)，见 experiments/benchmarks/cpu_benchmark.json。
 - 2026-10-21：阶段1任务1.1-1.3完成。官方代码补丁见 official/CPU_PATCH_NOTES.md；冒烟(bottle+toothbrush,3 epoch)约 6 min、峰值 RSS≈2.1 GB(bs8)，resume 与 eval_full 验证通过，eval_full 数值与训练内评测一致。
+- 2026-10-21：阶段2 任务2.0-2.7 完成(代码+单元测试+对拍，用冒烟产物验证；全量基线产物到位后需重跑 test_parity_moe/test_parity_end2end/test_parity_retrieval/test_parity_metrics)。发现 docs/01 Q15 "语义原型单位范数"不实：官方 IVF 中心范数 0.80-0.97，独立实现原样使用。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
