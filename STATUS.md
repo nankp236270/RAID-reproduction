@@ -4,8 +4,13 @@
 stage: 1
 stage_status: in_progress
 current_task: "任务1.4 小规模运行"
-next_action: "任务1.3步骤4收尾后，启动 s1_official_small_seed0（3类40 epoch），登记 running_jobs"
-running_jobs: []
+next_action: "等 s1_official_small_seed0 跑完(约13:30)；等待期间做阶段2 任务2.1-2.3"
+running_jobs:
+  - name: s1_official_small_seed0
+    started: "2026-10-21 08:40"
+    expected_end: "2026-10-21 13:30"
+    on_finish: "任务1.4步骤2-4：scripts/check_run.sh 确认 exit=0；用 loss.csv 的 seconds 中位数外推全量耗时(×3629/864×100+评测)；检查 e=30/35/40 的 metrics；写进 STATUS 与报告；提交"
+    while_waiting: "阶段2 任务2.1-2.3 的编码与单元测试（不做对拍，RAID_TEST_THREADS=2）"
 blockers: []
 last_update: "2026-10-21 08:35"
 ```
