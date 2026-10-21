@@ -1,0 +1,57 @@
+# RAID 论文复现项目
+
+复现 CVPR 2026 论文 **RAID: Retrieval-Augmented Anomaly Detection**（Cai 等，东北大学 / Surrey）提出的无监督异常检测框架。
+主线目标：在 MVTec-AD 全量多类设置下，用官方代码跑出本机基线，再独立实现核心模块并端到端训练，与论文和基线三方对比，附消融。
+全部在一台 **无 GPU** 的 12 核 / 32 GB 机器上完成。
+
+- 论文：`paper/RAID_CVPR2026.pdf`（arXiv:2602.19611）
+- 官方代码：https://github.com/Mingxiu-Cai/RAID （固定 commit `e9d766e`）
+- 规划者：Claude Fable 5.1；执行者：Claude Sonnet
+
+## 怎么启动执行者
+
+对 Sonnet 说一句：**"请你按照现有方案进行完整的论文复现。"**
+它会读 `docs/SONNET执行指令.md` 和 `STATUS.md`，从当前阶段的第一个未完成任务继续，直到阶段 5 完成。
+长时间训练会脱离会话在后台运行（`scripts/run_bg.sh`），会话中断后再说同一句话即可接续。
+
+查看进度：`cat STATUS.md`；查看后台任务：`scripts/check_run.sh <run_name>`；事件流水：`logs/journal.md`。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `docs/00_复现总方案.md` | 总方案：目标、取舍、阶段、资源约束、风险 |
+| `docs/01_论文精读与代码解读.md` | 方法细节、超参、论文-代码差异清单、目标数字 |
+| `docs/02_验收标准与返工规则.md` | 每阶段验收清单、数值阈值、失败处理流程 |
+| `docs/03_报告模板.md` | 阶段报告固定结构 |
+| `docs/SONNET执行指令.md` | 执行者操作手册 |
+| `docs/阶段任务书/` | 阶段 0-6 的逐步任务（checkbox） |
+| `STATUS.md` | 当前进度（机器可读 YAML + 说明） |
+| `reports/` | 阶段报告与总报告（汇报取材处），`reports/figures/` 为图 |
+| `official/RAID/` | 官方代码 + CPU 补丁（`official/CPU_PATCH_NOTES.md`） |
+| `src/raid_repro/` | 独立实现 |
+| `tests/` | 单元测试与对拍测试 |
+| `scripts/` | 后台运行/检查/等待脚本，数据下载与校验脚本 |
+| `experiments/runs/<run>/` | 每次运行的配置、日志、指标、checkpoint |
+| `data/`、`cache/` | 数据集与特征缓存（git 忽略） |
+| `logs/` | 后台任务输出与事件日志 |
+
+## 阶段一览
+
+| 阶段 | 内容 | 报告 |
+|---|---|---|
+| 0 | 环境、数据、性能基准 | `reports/阶段0_环境与数据准备报告.md` |
+| 1 | 官方代码 CPU 移植与全量基线 | `reports/阶段1_官方代码基线报告.md` |
+| 2 | 核心模块独立实现与对拍 | `reports/阶段2_核心模块复现报告.md` |
+| 3 | 独立实现端到端训练与评测 | `reports/阶段3_端到端复现报告.md` |
+| 4 | 消融与分析 | `reports/阶段4_消融与分析报告.md` |
+| 5 | 总报告 | `reports/总报告_RAID复现.md` |
+| 6（可选） | VisA / 少样本 | - |
+
+## 结果速览
+
+（阶段 5 完成后由执行者填写：论文 / 官方基线@本机 / 独立实现 的 I-AUROC、P-AUROC 等主指标。）
+
+## 如何复现本项目结果
+
+（阶段 5 完成后由执行者填写，指向总报告第 8 节的命令清单。）

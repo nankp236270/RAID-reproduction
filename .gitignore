@@ -1,0 +1,22 @@
+# 环境
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# 大文件：数据、缓存、模型权重、运行产物（报告里只放路径和摘要表）
+data/
+cache/
+experiments/runs/*/checkpoints/
+experiments/runs/*/maps/
+experiments/runs/*/*.pth
+*.pth
+*.npy
+*.npz
+*.tar.xz
+*.tar.gz
+# 官方代码的缓存
+official/RAID/**/__pycache__/
+official/RAID/**/results_*/
+official/RAID/**/checkpoints/
+# 日志中的大文件
+logs/*.out
