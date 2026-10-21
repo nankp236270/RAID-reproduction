@@ -29,6 +29,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21：任务0.4基准完成：官方全量 100 epoch 外推 ≈45.4 h(<48 h，不触发预案)，见 experiments/benchmarks/cpu_benchmark.json。
 - 2026-10-21：阶段1任务1.1-1.3完成。官方代码补丁见 official/CPU_PATCH_NOTES.md；冒烟(bottle+toothbrush,3 epoch)约 6 min、峰值 RSS≈2.1 GB(bs8)，resume 与 eval_full 验证通过，eval_full 数值与训练内评测一致。
 - 2026-10-21：阶段2 任务2.0-2.7 完成(代码+单元测试+对拍，用冒烟产物验证；全量基线产物到位后需重跑 test_parity_moe/test_parity_end2end/test_parity_retrieval/test_parity_metrics)。发现 docs/01 Q15 "语义原型单位范数"不实：官方 IVF 中心范数 0.80-0.97，独立实现原样使用。
+- 2026-10-21 09:30：补写文档——reports/阶段1_官方代码基线报告.md(草稿)、reports/阶段2_核心模块复现报告.md(草稿)、docs/执行偏离记录.md；docs/01 加核对列并新增 Q19-Q22；任务书已完成项勾选。待补：阶段2 完整覆盖率(含slow，需等训练空档)；全量基线产物到位后重跑 4 个对拍文件。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
