@@ -1,4 +1,4 @@
-"""对拍：指标 / 焦点损失 / 后处理 vs 官方实现。指标数据优先用阶段1全量基线的 eval_full，没有时退回冒烟运行。"""
+"""对拍：指标 / 焦点损失 / 后处理 vs 官方实现。指标数据使用阶段1参照运行的产物。"""
 import json
 from pathlib import Path
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _eval_dir():
-    for run in ("s1_official_full_seed0", "s1_official_smoke_seed0"):
+    for run in ("s1_official_smoke_seed0",):
         d = ROOT / "experiments" / "runs" / run / "eval_full"
         if (d / "maps.npy").exists():
             return d

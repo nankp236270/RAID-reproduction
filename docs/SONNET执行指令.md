@@ -65,7 +65,7 @@ last_update: "2026-10-23 09:12"
 
 - Python 3.10，类型标注，模块级 docstring 写明"对应论文 §x.y / 官方代码 `文件:函数`"。
 - 不依赖 imgaug、faiss-gpu、CUDA。faiss-cpu 只作为可选后端，默认用 torch 实现检索。
-- 每个模块先写测试（`tests/test_<module>.py`），再写实现；对拍测试放 `tests/parity/`，需要官方代码与基线 checkpoint 时用 `pytest.mark.parity` 标记并在缺少依赖时 skip（而不是失败）。
+- 每个模块先写测试（`tests/test_<module>.py`），再写实现；对拍测试放 `tests/parity/`，需要官方代码与参照 checkpoint 时用 `pytest.mark.parity` 标记并在缺少依赖时 skip（而不是失败）。
 - 随机性集中管理：`raid_repro.utils.seed_everything(seed)`。
 - 日志用 `logging`，不要到处 print。
 - 配置用 dataclass（`raid_repro/config.py`），训练入口把配置落盘为 JSON。

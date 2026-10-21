@@ -1,4 +1,4 @@
-"""曲线与定性图。对应任务书 阶段3 任务 3.5：loss 曲线、指标曲线（叠加官方基线）、定性对比（输入/GT/官方/独立实现）。"""
+"""曲线与定性图。对应任务书 阶段3 任务 3.5：loss 曲线、指标曲线、定性对比（输入/GT/独立实现）。"""
 from __future__ import annotations
 
 import argparse
@@ -65,29 +65,21 @@ def _key(p):
     return "/".join(str(p).replace("\\", "/").split("/")[-4:])
 
 
-def plot_qualitative(official_eval, repro_eval, data_root, out_png, classes=QUAL_CLASSES):
-    """每个类取第一张异常测试图；四列：输入 / GT / 官方基线 / 独立实现；热力图统一色标 0-1。"""
-    dfs, maps = {}, {}
-    for name, d in (("off", official_eval), ("rep", repro_eval)):
-        df = pd.read_csv(Path(d) / "scores.csv")
-        df["key"] = df["path"].map(_key)
-        dfs[name] = df.reset_index().set_index("key")
-        maps[name] = np.load(Path(d) / "maps.npy", mmap_mode="r")
-    common = dfs["off"].index.intersection(dfs["rep"].index)
-    classes = [c for c in classes if (dfs["off"].loc[common, "class"] == c).any()]
-    fig, axes = plt.subplots(len(classes), 4, figsize=(8, 2 * len(classes)))
+def plot_qualitative(repro_eval, data_root, out_png, classes=QUAL_CLASSES):
+    """每个类取第一张异常测试图；三列：输入 / GT / 独立实现；热力图统一色标 0-1。"""
+    df = pd.read_csv(Path(repro_eval) / "scores.csv")
+    df["key"] = df["path"].map(_key)
+    maps = np.load(Path(repro_eval) / "maps.npy", mmap_mode="r")
+    classes = [c for c in classes if ((df["class"] == c) & (df["label"] == 1)).any()]
+    fig, axes = plt.subplots(len(classes), 3, figsize=(6, 2 * len(classes)))
     axes = np.atleast_2d(axes)
     for r, c in enumerate(classes):
-        sel = [k for k in common if dfs["off"].loc[k, "class"] == c and dfs["off"].loc[k, "label"] == 1]
-        k = sel[0]
-        parts = k.split("/")  # <class>/test/<defect>/<file>
+        row = df[(df["class"] == c) & (df["label"] == 1)].index[0]
+        parts = df.loc[row, "key"].split("/")  # <class>/test/<defect>/<file>
         img_path = Path(data_root) / parts[0] / "test" / parts[2] / parts[3]
         mask_path = Path(data_root) / parts[0] / "ground_truth" / parts[2] / (Path(parts[3]).stem + "_mask.png")
-        cols = [load_image_rgb(img_path, 256), load_mask(mask_path, 256),
-                np.asarray(maps["off"][int(dfs["off"].loc[k, "index"])], dtype=np.float32),
-                np.asarray(maps["rep"][int(dfs["rep"].loc[k, "index"])], dtype=np.float32)]
-        titles = ["input", "GT", "official baseline", "ours"]
-        for j, (im, t) in enumerate(zip(cols, titles)):
+        cols = [load_image_rgb(img_path, 256), load_mask(mask_path, 256), np.asarray(maps[row], dtype=np.float32)]
+        for j, (im, t) in enumerate(zip(cols, ["input", "GT", "ours"])):
             ax = axes[r, j]
             if j == 0:
                 ax.imshow(im)
@@ -99,7 +91,7 @@ def plot_qualitative(official_eval, repro_eval, data_root, out_png, classes=QUAL
             if r == 0:
                 ax.set_title(t, fontsize=8)
         axes[r, 0].text(-0.05, 0.5, c, transform=axes[r, 0].transAxes, ha="right", va="center", fontsize=8)
-    fig.suptitle(f"source: {Path(official_eval).parent.name} vs {Path(repro_eval).parent.name}", fontsize=8)
+    fig.suptitle(f"source: {Path(repro_eval).parent.name}", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_png, dpi=130)
     plt.close(fig)
@@ -108,7 +100,6 @@ def plot_qualitative(official_eval, repro_eval, data_root, out_png, classes=QUAL
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repro_run", required=True)
-    ap.add_argument("--official_run", default="experiments/runs/s1_official_full_seed0")
     ap.add_argument("--data_root", default="data/mvtec_ad")
     ap.add_argument("--out_dir", default="reports/figures")
     ap.add_argument("--prefix", default="s3")
@@ -116,9 +107,8 @@ def main():
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     plot_loss(a.repro_run, out / f"{a.prefix}_loss.png")
-    plot_metrics({"ours": a.repro_run, "official": a.official_run}, out / f"{a.prefix}_metrics.png")
-    plot_qualitative(Path(a.official_run) / "eval_full", Path(a.repro_run) / "eval_full", a.data_root,
-                     out / f"{a.prefix}_qualitative.png")
+    plot_metrics({"ours": a.repro_run}, out / f"{a.prefix}_metrics.png")
+    plot_qualitative(Path(a.repro_run) / "eval_full", a.data_root, out / f"{a.prefix}_qualitative.png")
 
 
 if __name__ == "__main__":

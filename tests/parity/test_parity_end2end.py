@@ -1,5 +1,5 @@
 """端到端对拍：独立推理管线 vs 官方 iter_class_inference（两边 Router 噪声均关闭，官方侧在测试内重算）。
-优先用阶段1全量基线（epoch100.pth + vectordb），没有时退回冒烟运行。"""
+使用阶段1参照运行（epoch4.pth + vectordb）。"""
 import types
 from pathlib import Path
 
@@ -19,8 +19,7 @@ N_IMG = 10
 
 
 def _run():
-    for run, ck, classes in (("s1_official_full_seed0", "epoch100.pth", ["bottle", "grid"]),
-                             ("s1_official_smoke_seed0", "epoch4.pth", ["bottle", "toothbrush"])):
+    for run, ck, classes in (("s1_official_smoke_seed0", "epoch4.pth", ["bottle", "toothbrush"]),):
         d = ROOT / "experiments" / "runs" / run
         if (d / "checkpoints" / ck).exists():
             return d, d / "checkpoints" / ck, classes

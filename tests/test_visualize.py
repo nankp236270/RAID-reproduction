@@ -19,5 +19,5 @@ def test_loss_and_metrics_plots(tmp_path):
 def test_qualitative_plot(tmp_path, data_root):
     if not (SMOKE / "eval_full" / "maps.npy").exists():
         pytest.skip("缺少冒烟产物")
-    V.plot_qualitative(SMOKE / "eval_full", SMOKE / "eval_full", data_root, tmp_path / "q.png", classes=["bottle", "toothbrush"])
+    V.plot_qualitative(SMOKE / "eval_full", data_root, tmp_path / "q.png", classes=["bottle", "toothbrush"])
     assert (tmp_path / "q.png").stat().st_size > 5000

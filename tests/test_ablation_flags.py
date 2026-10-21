@@ -52,5 +52,5 @@ def test_eval_options(tmp_path, data_root):
         res[name] = mean
         js = json.load(open(tmp_path / name / "metrics_full.json"))
         assert js["retrieval_median_s"] > 0
-    assert res["retr_only"]["i_auroc"] > 0.8  # 仅检索本身就是强基线
+    assert res["retr_only"]["i_auroc"] > 0.8  # 仅检索本身就是强参照
     assert res["base"]["i_auroc"] != res["nomin"]["i_auroc"] or res["base"]["p_auroc"] != res["nomin"]["p_auroc"]

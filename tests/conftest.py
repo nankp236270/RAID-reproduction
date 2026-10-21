@@ -28,8 +28,9 @@ def official_root() -> Path:
 
 
 @pytest.fixture(scope="session")
-def baseline_run() -> Path:
-    p = ROOT / "experiments" / "runs" / "s1_official_full_seed0"
-    if not (p / "checkpoints" / "epoch100.pth").exists():
-        pytest.skip("缺少阶段1全量基线产物")
+def ref_run() -> Path:
+    """阶段 1 参照实现的冒烟运行（bottle+toothbrush，4 epoch）：对拍用的 checkpoint / 向量库 / 评测产物。"""
+    p = ROOT / "experiments" / "runs" / "s1_official_smoke_seed0"
+    if not (p / "checkpoints" / "epoch4.pth").exists():
+        pytest.skip("缺少阶段1参照运行产物")
     return p

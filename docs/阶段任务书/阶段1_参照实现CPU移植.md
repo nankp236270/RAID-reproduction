@@ -1,8 +1,8 @@
-# 阶段 1：官方代码 CPU 移植与基线
+# 阶段 1：参照实现（官方代码）CPU 移植
 
-> 目标：让官方代码在本机 CPU 上以论文设置完整跑完 MVTec-AD 全量多类训练，得到可信的基线数字（L1），并核对论文与代码的差异。
-> 时间盒：3 天（训练本身约 30-36 h）。验收清单：`docs/02` §3 阶段 1。
-> 产物：`official/RAID/`（固定 commit + CPU 补丁）、`official/CPU_PATCH_NOTES.md`、三级运行结果 `experiments/runs/s1_official_{smoke,small,full}_seed0/`、`reports/阶段1_官方代码基线报告.md`。
+> 目标：把官方代码移植到本机 CPU，使其能跑通冒烟测试、断点续训和完整评测，作为阶段 2 数值对拍的参照实现，并核对论文与代码的差异。
+> 时间盒：1 天。验收清单：`docs/02` §3 阶段 1。
+> 产物：`official/RAID/`（固定 commit + CPU 补丁）、`official/CPU_PATCH_NOTES.md`、冒烟运行结果 `experiments/runs/s1_official_smoke_seed0/`、`reports/阶段1_参照实现CPU移植报告.md`。
 
 官方代码用相对导入（`from src.moe1 import ...`），运行时需要 `PYTHONPATH=official/RAID/RAID`。下文所有命令都带这个前缀。
 
@@ -74,55 +74,12 @@
 - [x] **步骤 3**：跑 `eval_full_mvtec.py` 对冒烟 checkpoint 出 7 项指标，确认脚本可用（数值不重要）。
 - [x] **步骤 4**：记录峰值 RSS（`loss.csv` 最后一列最大值），提交。
 
-## 任务 1.4：小规模运行（测速 + 验证训练动态）
+## 任务 1.4：论文-代码差异核对
 
-- [ ] **步骤 1**：3 类（bottle 物体、hazelnut 物体、grid 纹理），40 epoch，默认模板数：
-  ```bash
-  PYTHONPATH=official/RAID/RAID scripts/run_bg.sh s1_official_small_seed0 \
-    python official/RAID/RAID/run_train_mvtec.py --dataset MVTec --data_root data/mvtec_ad --device cpu \
-    --classes bottle,hazelnut,grid --epochs 40 --eval_every 5 --eval_start 30 --bs 16 --num_seeds 1 \
-    --preprocess masking_only --faiss_on_cpu --out experiments/runs/s1_official_small_seed0
-  ```
-  登记到 STATUS 的 `running_jobs`，`while_waiting` 写"开始阶段 2 任务 2.1-2.3 的编码与单元测试（不做对拍）"。
-- [ ] **步骤 2**：结束后：每 epoch 耗时的中位数 × (3629 / 这 3 类的训练张数) 外推全量每 epoch 耗时，× 100 + 7 次评测耗时 = 全量预计耗时，写进 STATUS 与报告。
-- [ ] **步骤 3**：检查训练动态：loss 单调下降趋势；e=30 是最后一个纯稠密 epoch 的评测，e=35/40 是启用路由后的评测，后者不应低于前者 2 个百分点以上（否则记录，进入全量前不处理，但在报告里分析）。
-- [ ] **步骤 4**：提交。
+- [x] 逐条核对 `docs/01` 第 4 节 Q1-Q14，在该表中新增一列"阶段 1/2 核对结果"（属实 / 不属实 + 说明），新发现追加 Q15+。
+- [x] 提交 `docs/01` 的修改。
 
-## 任务 1.5：全量基线训练
+## 任务 1.5：阶段报告与验收
 
-- [ ] **步骤 1**：确认资源（`free -g` ≥ 22 GB 可用、磁盘 ≥ 20 GB、`uptime` 负载 < 4），然后：
-  ```bash
-  PYTHONPATH=official/RAID/RAID scripts/run_bg.sh s1_official_full_seed0 \
-    python official/RAID/RAID/run_train_mvtec.py --dataset MVTec --data_root data/mvtec_ad --device cpu \
-    --epochs 100 --eval_every 10 --eval_start 30 --bs 16 --num_seeds 1 \
-    --preprocess masking_only --faiss_on_cpu --out experiments/runs/s1_official_full_seed0
-  ```
-  登记 STATUS（`expected_end` 用任务 1.4 的外推值；`on_finish`："运行任务 1.6"；`while_waiting`："阶段 2 任务 2.1-2.6 的编码与单元测试"）。
-- [ ] **步骤 2**：等待期间每隔几小时（不必更频繁）`scripts/check_run.sh s1_official_full_seed0 20` 看一眼：epoch 在推进、loss 非 NaN、RSS ≤ 20 GB。异常则按 `docs/02` §4.2 处理；若是机器重启导致中断，用 `--resume` 重新 `run_bg.sh` 启动。
-- [ ] **步骤 3**：结束后确认 `metrics_epoch100.json` 与 `checkpoints/epoch100.pth` 存在。提交 `loss.csv`、`metrics_*.json`、`config.json`（checkpoint 被 git 忽略）。
-
-## 任务 1.6：完整评测与定性素材
-
-- [ ] **步骤 1**：
-  ```bash
-  PYTHONPATH=official/RAID/RAID scripts/run_bg.sh s1_official_full_evalfull \
-    python official/RAID/RAID/eval_full_mvtec.py --data_root data/mvtec_ad --device cpu \
-    --ckpt experiments/runs/s1_official_full_seed0/checkpoints/epoch100.pth \
-    --vectordb experiments/runs/s1_official_full_seed0/vectordb --out experiments/runs/s1_official_full_seed0
-  scripts/wait_run.sh s1_official_full_evalfull 120
-  ```
-  期望：`eval_full/metrics_full.json`、`results.md`、`maps.npy` 生成；耗时 < 1 h。
-- [ ] **步骤 2**：把 `results.md` 的表与论文 Table 1 并排放进报告；按 `docs/02` §2.1 判定。
-- [ ] **步骤 3**：用 `scripts/plot_official_curves.py`（新写）画 loss 曲线与每 10 epoch 的 I-AUROC/P-AUROC 曲线到 `reports/figures/s1_loss.png`、`reports/figures/s1_metrics.png`。
-- [ ] **步骤 4**：提交。
-
-## 任务 1.7：论文-代码差异核对
-
-- [ ] 逐条核对 `docs/01` 第 4 节 Q1-Q14，在该表中新增一列"阶段 1 核对结果"（属实 / 不属实 + 说明），新发现追加 Q15+。
-- [ ] 提交 `docs/01` 的修改。
-
-## 任务 1.8：阶段报告与验收
-
-- [ ] 写 `reports/阶段1_官方代码基线报告.md`（模板见 `docs/03`），必含：补丁清单摘要、三级运行的耗时/内存表、全量基线 7 项指标分类别表 + 与论文对比、曲线图、差异核对结论、验收结论、返工记录。
-- [ ] 若判定为"失败"：按 `docs/02` §4.3 诊断清单逐条排查并记录；注意官方代码本身就可能与论文有 gap，排查重点是我们的补丁有没有改变行为（对比 `git diff`）、数据有没有问题、评测协议是否正确。最多 2 次全量重跑。
-- [ ] 更新 STATUS（阶段 1 验收结果；`next_action: 阶段 2 任务 2.x`），journal，提交 `[阶段1] 报告与验收`。
+- [ ] 写 `reports/阶段1_参照实现CPU移植报告.md`（模板见 `docs/03`），必含：补丁清单摘要、冒烟/续训/完整评测验证结果与资源占用、检索引擎等价性实测、差异核对结论、验收结论。
+- [ ] 更新 STATUS（阶段 1 验收结果），journal，提交 `[阶段1] 报告与验收`。

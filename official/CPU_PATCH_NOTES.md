@@ -33,7 +33,7 @@
 ### 检索引擎替换（`RAID/src/detection_mvtec.py: TorchIVF`）
 | 改动 | 原因 |
 |---|---|
-| 建库仍用 `faiss.IndexIVFFlat.train` 得到聚类中心（与官方一致），但不再 `index.add`；检索改用 `TorchIVF`（逐倒排表矩阵乘 + 逐表 top-k 合并），`.quantizer`（faiss.IndexFlatL2）、`.nprobe`、`.search(x,k)` 接口保持不变 | faiss 在 CPU 上逐向量扫描倒排表，k=150 时实测单图 0.4-9 s（screw nprobe=20 达 27 s），官方全量训练外推 >7 天；官方是 GPU 上跑，没有此问题 |
+| 建库仍用 `faiss.IndexIVFFlat.train` 得到聚类中心（与官方一致），但不再 `index.add`；检索改用 `TorchIVF`（逐倒排表矩阵乘 + 逐表 top-k 合并），`.quantizer`（faiss.IndexFlatL2）、`.nprobe`、`.search(x,k)` 接口保持不变 | faiss 在 CPU 上逐向量扫描倒排表，k=150 时实测单图 0.4-9 s（screw nprobe=20 达 27 s），对评测（1725 张）与对拍不可接受；官方在 GPU 上跑，没有此问题 |
 | 等价性实测（真实向量库，1024 查询，k=150）：bottle/screw × nprobe 5/20，距离 max abs diff ≤1.13e-6，候选集 Jaccard 1.0000；速度 2 线程下 faiss 0.55/2.06/3.86/26.9 s → torch 0.19/0.50/0.91/1.84 s | 算法与结果不变，只换引擎 |
 | 候选不足 k 时用候选集内最大有限值填充（faiss 会返回 FLT_MAX/-1） | 避免 inf 进入网络；真实库中未触发 |
 

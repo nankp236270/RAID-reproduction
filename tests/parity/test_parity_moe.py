@@ -1,7 +1,7 @@
 """对拍：独立 GuidedMoEFilter vs 官方 NonlinearMixtureRes（两边 router_noise=False）。
 
 1) 随机权重（路由器也随机化，否则零初始化只能测到均匀路由）——始终运行；
-2) 阶段1全量基线 epoch100.pth——有产物时运行。
+2) 阶段1参照运行的 epoch4.pth（训练过的权重）——有产物时运行。
 """
 from pathlib import Path
 
@@ -59,8 +59,8 @@ def test_random_weights_match_official(official_root, epoch, train_mode):
 
 
 @pytest.mark.parametrize("epoch", [10, 100])
-def test_trained_checkpoint_matches_official(official_root, baseline_run, epoch):
-    sd = torch.load(baseline_run / "checkpoints" / "epoch100.pth", map_location="cpu", weights_only=False)["model_state_dict"]
+def test_trained_checkpoint_matches_official(official_root, ref_run, epoch):
+    sd = torch.load(ref_run / "checkpoints" / "epoch4.pth", map_location="cpu", weights_only=False)["model_state_dict"]
     off = _official(sd)
     mine = GuidedMoEFilter(router_noise=False)
     mine.load_official_state_dict(sd)

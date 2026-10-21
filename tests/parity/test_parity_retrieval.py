@@ -1,4 +1,4 @@
-"""对拍：分层检索 vs 官方 faiss IndexIVFFlat(nprobe=5)。优先用阶段1全量基线的 vectordb，没有时退回冒烟运行的（同格式）。"""
+"""对拍：分层检索 vs 官方 faiss IndexIVFFlat(nprobe=5)。使用阶段1参照运行的产物。"""
 from pathlib import Path
 
 import faiss
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _vectordb_dir():
-    for run in ("s1_official_full_seed0", "s1_official_smoke_seed0"):
+    for run in ("s1_official_smoke_seed0",):
         d = ROOT / "experiments" / "runs" / run / "vectordb"
         if (d / "bottle.npz").exists():
             return d

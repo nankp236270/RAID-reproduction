@@ -76,13 +76,10 @@ res["faiss_ivf_k150_1024q_s"] = med(lambda: ivf.search(xq, 150), warm=1, n=3)
 res["faiss_flat_k150_1024q_s"] = med(lambda: flat.search(xq, 150), warm=1, n=3)
 print("faiss", res["faiss_ivf_k150_1024q_s"], res["faiss_flat_k150_1024q_s"], flush=True)
 res["peak_rss_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024
-# 外推
-fb = res["dinov2s_448_bs16_s"]
-ret = 16 * res["faiss_ivf_k150_1024q_s"]
+# 外推：独立实现（缓存特征）每步只剩 MoE 步
 for tag in ("<30", ">=30"):
-    per_step = fb + res[f"moe_step_epoch{tag}_s"] + ret + 1.0
-    res[f"official_epoch_s_{tag}"] = 227 * per_step
-res["official_100ep_h"] = (30 * res["official_epoch_s_<30"] + 70 * res["official_epoch_s_>=30"]) / 3600
+    res[f"repro_epoch_s_{tag}"] = 227 * res[f"moe_step_epoch{tag}_s"]
+res["repro_100ep_h_without_eval"] = (30 * res["repro_epoch_s_<30"] + 70 * res["repro_epoch_s_>=30"]) / 3600
 Path("experiments/benchmarks").mkdir(parents=True, exist_ok=True)
 Path("experiments/benchmarks/cpu_benchmark.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
 print(json.dumps(res, indent=2, ensure_ascii=False))
