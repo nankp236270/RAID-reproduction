@@ -11,11 +11,11 @@ running_jobs:
     expected_end: "2026-10-23 23:00"
     on_finish: "任务1.6：eval_full_mvtec.py 出 7 项指标与 maps；随后重跑 4 个对拍文件、补测含slow覆盖率；写阶段1终稿报告并验收"
     while_waiting: "s3_cache 完成后：build_db --train_cost(2线程)，启动 s3_repro_full_seed0 (RAID_THREADS=4)；写阶段3/4 脚本与报告草稿"
-  - name: s3_build_db
-    started: "2026-10-21 12:20"
-    expected_end: "2026-10-21 13:20"
-    on_finish: "核对 db_seed0/build_meta.json、train_cost.npy 形状(14516,1024,150)；启动 s3_repro_full_seed0 (RAID_THREADS=4, --config configs/mvtec_full.json)"
-    while_waiting: "写阶段3/4 报告草稿"
+  - name: s3_repro_full_seed0
+    started: "2026-10-21 12:58"
+    expected_end: "待实测 loss.csv 后填写"
+    on_finish: "任务3.4：python -m raid_repro.pipeline.evaluate --run experiments/runs/s3_repro_full_seed0 --ckpt epoch100 --save_maps (及 --ckpt best 另列)；3.5 出图；3.6 三方对比与阶段3报告"
+    while_waiting: "写阶段3/4 报告草稿；官方基线结束后重跑对拍"
 blockers: []
 last_update: "2026-10-21 08:35"
 ```
@@ -34,6 +34,7 @@ last_update: "2026-10-21 08:35"
 - 2026-10-21 10:14：首次启动的全量基线实测 28 s/步(外推>7天)，定位为 faiss CPU IVF 检索慢(基准低估)；官方补丁改用等价 TorchIVF(距离差≤1.13e-6、Jaccard 1.0)，重启 s1_official_full_seed0。看门狗：scripts/watchdog.sh 已对 s1_official_full_seed0 与 s3_cache 常驻(异常时会通知)。
 - 2026-10-21 10:30：TorchIVF 版实测 9 s/步(≈34 min/epoch，缓存任务并行时)，100 epoch+8 次评测≈61 h，预计 10-23 23:00 结束；step20/40 的 loss 与旧 faiss 版逐位相同。
 - 2026-10-21 12:16：s3_cache 完成(train 14516/template 3629/test 1725，空mask 0，15G)。
+- 2026-10-21 12:58：s3_build_db 完成(14516行代价体, 4.9G)，启动独立实现全量训练 s3_repro_full_seed0 (4线程, 与官方基线并行)。
 - 各阶段验收结果（执行者填写）：
 
 | 阶段 | 结果 | 日期 | 报告 |
