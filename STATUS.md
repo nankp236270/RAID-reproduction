@@ -2,17 +2,12 @@
 
 ```yaml
 stage: 3
-stage_status: in_progress
-current_task: "任务3.3 独立实现全量训练（进行中）"
-next_action: "等 s3_repro_full_seed0 跑完(约 10-22 上午)；中途在 e=30/40 检查评测指标；结束后运行任务3.4 完整评测、3.5 出图、3.6 对比与阶段3报告"
-running_jobs:
-  - name: s3_repro_full_seed0
-    started: "2026-10-21 14:25"
-    expected_end: "2026-10-22 11:00"
-    on_finish: "任务3.4：python -m raid_repro.pipeline.evaluate --run experiments/runs/s3_repro_full_seed0 --ckpt epoch100 --save_maps (及 --ckpt best 另列)；3.5 出图；3.6 与论文对比及阶段3报告；随后阶段4 消融(串行)"
-    while_waiting: "写阶段3/4/5 报告草稿；准备阶段4 消融脚本"
+stage_status: passed
+current_task: "阶段3 已验收；准备阶段4 消融"
+next_action: "阶段4 串行：ID4(--ablation id4_no_moe_g, 50ep) 再 ID6 训练；推理类实验(ID0/模板数/平铺/no_add_min_cost)不得与训练并行"
+running_jobs: []
 blockers: []
-last_update: "2026-10-21 14:30"
+last_update: "2026-10-22 11:30"
 ```
 
 ## 说明
@@ -28,6 +23,6 @@ last_update: "2026-10-21 14:30"
 | 0 | 通过 | 2026-10-21 | reports/阶段0_环境与数据准备报告.md |
 | 1 | 通过 | 2026-10-21 | reports/阶段1_参照实现CPU移植报告.md |
 | 2 | 通过 | 2026-10-21 | reports/阶段2_核心模块复现报告.md |
-| 3 | - | - | - |
+| 3 | 通过 | 2026-10-22 | reports/阶段3_端到端复现报告.md |
 | 4 | - | - | - |
 | 5 | - | - | - |
