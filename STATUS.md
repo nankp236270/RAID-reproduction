@@ -3,9 +3,14 @@
 ```yaml
 stage: 3
 stage_status: passed
-current_task: "阶段3 已验收；准备阶段4 消融"
+current_task: "阶段4：ID0 已评测(s4_ablate_retrieval_only)，ID4 训练进行中"
 next_action: "阶段4 串行：ID4(--ablation id4_no_moe_g, 50ep) 再 ID6 训练；推理类实验(ID0/模板数/平铺/no_add_min_cost)不得与训练并行"
-running_jobs: []
+running_jobs:
+  - name: s4_ablate_id4_seed0
+    started: "2026-10-22 11:03"
+    expected_end: "2026-10-22 15:00（按 1 s/步初估，待核实）"
+    on_finish: "evaluate --ckpt epoch50 (若 quick_eval 已给出 metrics_epoch50.json 则据此)；随后启动 s4_ablate_id6_seed0 (--ablation id6_no_moe_g_no_router_c)，串行"
+    while_waiting: "写阶段4报告草稿；不得并行跑推理或测试"
 blockers: []
 last_update: "2026-10-22 11:30"
 ```
