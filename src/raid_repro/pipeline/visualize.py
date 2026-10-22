@@ -53,9 +53,12 @@ def plot_metrics(runs: dict, out_png):
             continue
         ax[0].plot([p[0] for p in pts], [p[1] for p in pts], marker="o", label=f"{label} ({Path(run).name})", color=col)
         ax[1].plot([p[0] for p in pts], [p[2] for p in pts], marker="o", label=label, color=col)
+    ax[0].axhline(99.4, ls="--", color="gray", label="paper (99.4)")
+    ax[1].axhline(98.6, ls="--", color="gray", label="paper (98.6)")
     ax[0].set(title="Image AUROC (%)", xlabel="epoch")
     ax[1].set(title="Pixel AUROC (%)", xlabel="epoch")
     ax[0].legend(fontsize=7)
+    ax[1].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(out_png, dpi=150)
     plt.close(fig)
