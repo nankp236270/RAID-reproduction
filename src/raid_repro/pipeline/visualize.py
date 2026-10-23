@@ -116,3 +116,44 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def _mean(path, keys=("i_auroc", "p_auroc")):
+    m = json.load(open(path))["mean"]
+    return [m[k] * 100 for k in keys]
+
+
+def plot_ablation_bars(rows, out_png):
+    """rows: [(标签, 本复现 metrics_full.json, 论文 (I-AUROC, P-AUROC))]；Table 6 子集柱状图。"""
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
+    x = np.arange(len(rows))
+    for j, (name, idx) in enumerate([("Image AUROC (%)", 0), ("Pixel AUROC (%)", 1)]):
+        ours = [_mean(p)[idx] for _, p, _ in rows]
+        paper = [q[idx] for _, _, q in rows]
+        b1 = ax[j].bar(x - 0.2, paper, 0.4, label="paper (Table 6)", color="#b0b0b0")
+        b2 = ax[j].bar(x + 0.2, ours, 0.4, label="ours", color="#1f77b4")
+        for b in list(b1) + list(b2):
+            ax[j].text(b.get_x() + b.get_width() / 2, b.get_height() + 0.03, f"{b.get_height():.1f}", ha="center", fontsize=7)
+        ax[j].set_xticks(x)
+        ax[j].set_xticklabels([r[0] for r in rows], fontsize=8)
+        ax[j].set_ylim(97.0, 100.0)
+        ax[j].set_title(name)
+    ax[0].legend(fontsize=7, loc="upper left")
+    fig.suptitle("Table 6 subset (y-axis starts at 97.0). source: s4_retrieval_only / s4_ablate_id4,id6 / s3_repro_full_seed0 epoch50", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150)
+    plt.close(fig)
+
+
+def plot_templates(ours: dict, paper: dict, out_png):
+    """ours/paper: {模板数: (I-AUROC, P-AUROC)}。"""
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
+    for j, name in enumerate(["Image AUROC (%)", "Pixel AUROC (%)"]):
+        ax[j].plot(list(paper), [v[j] for v in paper.values()], marker="s", color="#808080", label="paper (Table 5)")
+        ax[j].plot(list(ours), [v[j] for v in ours.values()], marker="o", color="#1f77b4", label="ours (epoch100 model, inference-only)")
+        ax[j].set(title=name, xlabel="templates per class")
+    ax[0].legend(fontsize=7)
+    fig.suptitle("Template count. source: s4_templates_{20,40,80}", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150)
+    plt.close(fig)

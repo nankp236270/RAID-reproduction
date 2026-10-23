@@ -1,18 +1,13 @@
 # 项目进度状态
 
 ```yaml
-stage: 3
-stage_status: passed
-current_task: "阶段4：ID0 已评测(s4_ablate_retrieval_only)，ID4 已完成(epoch50 评测在 s4_ablate_id4_seed0/eval_full_epoch50)，ID6 训练进行中"
-next_action: "阶段4 串行：ID4(--ablation id4_no_moe_g, 50ep) 再 ID6 训练；推理类实验(ID0/模板数/平铺/no_add_min_cost)不得与训练并行"
-running_jobs:
-  - name: s4_ablate_id6_seed0
-    started: "2026-10-22 14:30"
-    expected_end: "2026-10-22 17:30"
-    on_finish: "evaluate --ckpt epoch50；然后串行做推理类实验：模板数 20/40、平铺检索、no_add_min_cost(、可选 ksem20/ID2)"
-    while_waiting: "写阶段4报告草稿；不得并行跑推理或测试"
+stage: 4
+stage_status: partial
+current_task: "阶段4 已验收(部分达成)；准备阶段5 总报告"
+next_action: "阶段5：写 reports/总报告_RAID复现.md 与 README 复现步骤；清理大文件，du 写进报告"
+running_jobs: []
 blockers: []
-last_update: "2026-10-22 11:30"
+last_update: "2026-10-23 06:00"
 ```
 
 ## 说明
@@ -29,5 +24,5 @@ last_update: "2026-10-22 11:30"
 | 1 | 通过 | 2026-10-21 | reports/阶段1_参照实现CPU移植报告.md |
 | 2 | 通过 | 2026-10-21 | reports/阶段2_核心模块复现报告.md |
 | 3 | 通过 | 2026-10-22 | reports/阶段3_端到端复现报告.md |
-| 4 | - | - | - |
+| 4 | 部分通过(Table6 趋势仅 1/3 成立；分层检索、模板数、Q6 成立) | 2026-10-23 | reports/阶段4_消融与分析报告.md |
 | 5 | - | - | - |
