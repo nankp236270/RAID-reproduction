@@ -28,3 +28,6 @@
 ## 2026-10-23 阶段 5 完成
 - 写 reports/总报告_RAID复现.md、scripts/check_report_links.py（三份报告路径检查通过）、scripts/make_method_figure.py；README 填入结果速览与复现入口。
 - 清理：删除主运行 epoch90.pth/last.pth；保留 epoch50/epoch100/best。s1_official_smoke_seed0 保留（对拍测试依赖）。
+
+## 2026-10-23 补跑阶段 3 的冒烟与测速
+- s3_repro_smoke：e=3 I-AUROC 99.6 / P-AUROC 99.4，约 49 s/epoch。s3_repro_speed：154 s/epoch(2.85 s/步)，外推全量约 18.0 h，实际 19.6 h。均晚于全量训练运行，已在阶段 3 报告 §2 如实记录。
