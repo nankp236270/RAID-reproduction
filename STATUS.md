@@ -1,13 +1,13 @@
 # 项目进度状态
 
 ```yaml
-stage: 4
-stage_status: partial
-current_task: "阶段4 已验收(部分达成)；准备阶段5 总报告"
-next_action: "阶段5：写 reports/总报告_RAID复现.md 与 README 复现步骤；清理大文件，du 写进报告"
+stage: 5
+stage_status: passed
+current_task: "阶段5 总报告与收尾完成"
+next_action: "主线完成。可选阶段 6 等待用户指示"
 running_jobs: []
 blockers: []
-last_update: "2026-10-23 06:00"
+last_update: "2026-10-23 07:00"
 ```
 
 ## 说明
@@ -25,4 +25,4 @@ last_update: "2026-10-23 06:00"
 | 2 | 通过 | 2026-10-21 | reports/阶段2_核心模块复现报告.md |
 | 3 | 通过 | 2026-10-22 | reports/阶段3_端到端复现报告.md |
 | 4 | 部分通过(Table6 趋势仅 1/3 成立；分层检索、模板数、Q6 成立) | 2026-10-23 | reports/阶段4_消融与分析报告.md |
-| 5 | - | - | - |
+| 5 | 通过 | 2026-10-23 | reports/总报告_RAID复现.md |

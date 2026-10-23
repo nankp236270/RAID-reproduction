@@ -17,4 +17,5 @@
 | zipper | 240 | 32 | 119 | 119 |
 | **合计** | 3629 | 467 | 1258 | 1258 |
 
-ALL CHECKS PASSED
+- ERROR: 多余目录: ['.cache']
+CHECKS FAILED

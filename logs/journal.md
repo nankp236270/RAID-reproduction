@@ -24,3 +24,7 @@
 - ID0 98.85/97.70/58.5；ID6 99.05/98.55/68.7；ID4 99.00/98.45/68.9；ID7(e50) 98.96/98.37/67.9（I-AUROC/P-AUROC/P-AP）。Table 6 趋势仅 ID0<ID7 成立。
 - 模板数 20/40/80：98.4/98.3/98.6（I-AUROC）；分层 vs 平铺：单图检索 0.048 s vs 0.350 s，精度差 0.1；去掉 + min_k C：I-AUROC -1.6、P-AUROC -2.6、P-AP -9.8；k_sem=20 无变化。
 - ID6 训练结束后我约 10 小时没有及时推进后续实验。ID2（可选）未做。
+
+## 2026-10-23 阶段 5 完成
+- 写 reports/总报告_RAID复现.md、scripts/check_report_links.py（三份报告路径检查通过）、scripts/make_method_figure.py；README 填入结果速览与复现入口。
+- 清理：删除主运行 epoch90.pth/last.pth；保留 epoch50/epoch100/best。s1_official_smoke_seed0 保留（对拍测试依赖）。
