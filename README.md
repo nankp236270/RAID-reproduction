@@ -4,8 +4,24 @@
 主线目标：在 MVTec-AD 全量多类设置下，独立实现 RAID 的核心模块（以官方代码的 CPU 移植版作为数值对拍的参照实现），端到端训练并与论文数字对比，附消融。
 全部在一台 **无 GPU** 的 12 核 / 32 GB 机器上完成。
 
-- 论文：`paper/RAID_CVPR2026.pdf`（arXiv:2602.19611）
+- 论文：https://arxiv.org/abs/2602.19611
 - 官方代码：https://github.com/Mingxiu-Cai/RAID （固定 commit `e9d766e`）
+
+### 论文和官方代码
+
+论文原文和官方代码归原作者所有，不随本仓库分发。文档里提到的 `paper/` 和 `official/RAID/` 两个目录要自己准备：
+
+- `paper/`：从 arXiv 下载论文 PDF，存为 `paper/RAID_CVPR2026.pdf`。
+- `official/RAID/`：官方代码的 CPU 移植版，用作数值对拍的参照实现。还原办法：
+
+  ```bash
+  git clone https://github.com/Mingxiu-Cai/RAID official/RAID
+  git -C official/RAID checkout e9d766eba0c994291b313b9d3678bcf44367b1e5
+  rm -rf official/RAID/.git
+  git apply official/cpu_port.patch      # 本项目为在 CPU 上运行所做的改动，说明见 official/CPU_PATCH_NOTES.md
+  ```
+
+依赖官方代码的对拍测试在没有 `official/RAID/` 时无法运行；独立实现（`src/`）不依赖它。
 - 规划者：Claude Fable 5.1；执行者：Claude Sonnet
 
 ## 怎么启动执行者

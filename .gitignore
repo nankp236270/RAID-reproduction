@@ -20,3 +20,7 @@ official/RAID/**/results_*/
 official/RAID/**/checkpoints/
 # 日志中的大文件
 logs/*.out
+
+# 论文原文和官方代码不随仓库分发（见 README 的“论文和官方代码”）
+paper/
+official/RAID/
