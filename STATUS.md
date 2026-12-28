@@ -26,4 +26,4 @@ last_update: "2026-10-23 07:00"
 | 3 | 通过 | 2026-10-22 | reports/阶段3_端到端复现报告.md |
 | 4 | 部分通过(Table6 趋势仅 1/3 成立；分层检索、模板数、Q6 成立) | 2026-10-23 | reports/阶段4_消融与分析报告.md |
 | 5 | 通过 | 2026-10-23 | reports/总报告_RAID复现.md |
-- 2026-12-28：为腾磁盘空间，删除了原始数据集 `data/mvtec_ad`（5 GB，公开数据集，可用 `scripts/download_mvtec.py` 重新下载）和特征缓存 `cache/mvtec`（23 GB，可由数据集重新计算）。训练出的模型 `experiments/runs/` 保留在本地（不进 git）。代码和报告已推到 GitHub 私有仓库 `nankp236270/RAID-paper-reproduction`。
+- 2026-12-28：为腾磁盘空间，删除了原始数据集 `data/mvtec_ad`（5 GB，公开数据集，可用 `scripts/download_mvtec.py` 重新下载）和特征缓存 `cache/mvtec`（23 GB，可由数据集重新计算）。训练出的模型 `experiments/runs/` 保留在本地（不进 git）。代码和报告已推到 GitHub 私有仓库 `nankp236270/RAID-reproduction`。
